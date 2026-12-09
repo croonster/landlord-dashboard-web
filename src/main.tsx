@@ -5,22 +5,22 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
 import { App } from "./App";
-import { configureAuth } from "./auth/amplify";
+import { configureAuth, isLocalAuth } from "./auth/amplify";
 import "./index.css";
 import { store } from "./store";
 
 configureAuth();
 
+const app = (onSignOut?: () => void) => (
+  <Provider store={store}>
+    <BrowserRouter>
+      <App onSignOut={onSignOut} />
+    </BrowserRouter>
+  </Provider>
+);
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Authenticator loginMechanisms={["email"]}>
-      {({ signOut }) => (
-        <Provider store={store}>
-          <BrowserRouter>
-            <App onSignOut={signOut} />
-          </BrowserRouter>
-        </Provider>
-      )}
-    </Authenticator>
+    {isLocalAuth ? app() : <Authenticator loginMechanisms={["email"]}>{({ signOut }) => app(signOut)}</Authenticator>}
   </StrictMode>,
 );

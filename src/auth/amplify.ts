@@ -14,7 +14,11 @@ const memoryStorage = {
   clear: async () => memory.clear(),
 };
 
+/** "local" talks to an API started with AUTH_MODE=local; no Cognito needed. Development only. */
+export const isLocalAuth = import.meta.env.DEV && import.meta.env.VITE_AUTH_MODE === "local";
+
 export const configureAuth = () => {
+  if (isLocalAuth) return;
   Amplify.configure({
     Auth: {
       Cognito: {
@@ -28,6 +32,7 @@ export const configureAuth = () => {
 };
 
 export const getAccessToken = async () => {
+  if (isLocalAuth) return "local-dev";
   const session = await fetchAuthSession();
   return session.tokens?.accessToken?.toString() ?? null;
 };
